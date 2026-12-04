@@ -1,0 +1,122 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Lead-pattern potentials and exact values of merging networks: M(5, 7) = 18"
+  description: >-
+    A Lean 4 proof that uses only Lean's core library and shows that M(5, 7) = 18, one of the
+    ten values of Theorem 1.1 of the formalized paper: some general network merges a sorted list
+    of 5 natural numbers with a sorted list of 7 natural numbers using 18 comparators, and none
+    does so using fewer. The lower bound comes from the paper's disjoint certificate for M(5,
+    7), a certificate whose check is evaluated by Lean's kernel in 464 slices; the paper
+    describes its Lean development as checking this certificate by running compiled code; that
+    development also contains the kernel-only proof described here, which the development's
+    README describes and the paper does not. The proof uses only Lean's three standard axioms.
+  authors:
+    - "Tejasvi Singh Tomar"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Tejasvi Singh Tomar"
+
+classification:
+  arxiv: [cs.DS, cs.DM, math.CO]
+  msc2020: [68P10, 68Q06, 68V20]
+
+sources:
+  - title: "Lead-pattern potentials and exact values of merging networks"
+    authors:
+      - "Tejasvi Singh Tomar"
+    id: "doi:10.5281/zenodo.23756850"
+    type: paper
+    location: "https://doi.org/10.5281/zenodo.23756850"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      The paper and this formalization have the same author. The DOI is that of version 5 of the
+      paper, the version whose numbering is used here; the concept DOI of all versions is
+      10.5281/zenodo.23719452. The paper is a preprint and has not been peer reviewed. Its
+      Section 9 describes the Lean development; this repository contains the value M(5, 7) = 18
+      of the paper's Theorem 1.1.
+
+related_formalizations:
+  - id: "https://doi.org/10.5281/zenodo.23822163"
+    relationship: other
+    note: >-
+      Version 6 of the Lean record of the paper, with the same Lean sources as version 5
+      (10.5281/zenodo.23756852), the version cited by the paper. This repository contains the
+      import closure of LTP.KernelCerts.D_M5_7, LTP.Upper and LTP.General, the modules used by
+      the record's kernel-only proof of M(5, 7) = 18 (LTP.KernelCerts.M_5_7): 38 modules of the
+      record, ported to Lean's module system (14 of them with an added build-order import), and
+      a new module for M_5_7 (README, Provenance). The record's other main theorems (its other
+      twelve values, its theorems of Section 7 and S(6) = 12) and its proof of this value with
+      compiled checks are not part of this repository; auxiliary results of the imported
+      modules, among them the Batcher upper bounds of all thirteen pairs, are part of this
+      repository (status.scope).
+
+status:
+  scope: >-
+    Formalized and compared: M(5, 7) = 18 (one of the ten values of Theorem 1.1 of the paper),
+    for general merging networks (inputs in ℕ) through the reduction of Section 9
+    (LTP.KernelCerts.M_5_7). The paper's other results are neither compared nor stated here,
+    apart from the auxiliary lemmas below. The repository contains auxiliary lemmas of the
+    imported modules, among them versions of both Lemma 3.3 and the inequality in the proof of
+    Theorem 3.2, upper bounds from Batcher's networks for the thirteen pairs of the paper's
+    Table 1 (LTP/Upper.lean) and the equality of the least sizes of standard and general merging
+    networks (LTP/General.lean). The sorry count below counts proofs outside Challenge.lean;
+    Challenge.lean states the compared theorem with sorry, as the comparator expects.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: "LTP.KernelCerts.M_5_7"
+      file: "LTP/KernelCerts/M57.lean"
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: agent
+      tool_setup: >-
+        The Lean proofs were written with the help of generative AI tools (publicly available
+        models).
+
+fidelity:
+  divergences: >-
+    Standard networks (Network) are lists of comparators (lo, hi) with lo < hi < a + b, applied,
+    in order, to vectors of natural numbers, and Merges a b N says that N sorts every input
+    whose first a entries and whose next b entries are each nondecreasing. The compared
+    statement uses general networks (GNetwork): lists of comparators (p, q) with p ≠ q and p, q
+    < a + b, which put the minimum on p and the maximum on q. GMerges a b σ ρ N says that N
+    sorts every input of the kind in Merges, placed on the lines by σ, when the outputs are read
+    in the order ρ, and MinMergeGen a b s says that s is the least size of a general merging
+    network. The paper's M(5, 7) is the least size of a standard network; by
+    LTP.minMerge_iff_gen (not compared) the two least sizes coincide. Inputs are vectors of
+    natural numbers. A standard network merges all two-chain inputs over a totally ordered set
+    with at least two elements if and only if it merges those of zeros and ones (the 0-1
+    principle for merging; LTP/ZeroOne.lean proves, for natural numbers, the direction from 0-1
+    inputs to all inputs), so the least size over natural numbers is the paper's M(5, 7).
+
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    The proof is checked by Lean's kernel. The only sorry term is the proof of the theorem in
+    Challenge.lean, and no Lean file of the repository declares an axiom or uses native_decide
+    or implemented_by outside comments and strings; Axioms.lean reports propext,
+    Classical.choice and Quot.sound. On 16 CPUs, with the project's modules already built, lake
+    comparator with comparator.json accepted the solution (nanoda and Lean's kernel; 1 h 43
+    min). With 2 workers on the export of the Solution's theorem (in con-ron's default mode,
+    --verified), the Lean toolchain's con-ron had not finished on our machine after 45 minutes.
+    Palomar (pipeline commit 351a8fd) runs a separately supplied con-ron for at most 30 minutes
+    after Palomar's mandatory checkers (Lean's kernel and nanoda) and then records a timeout, or
+    a stop for lack of memory, as a capacity decline, a warning that does not fail the
+    verification; such a decline is expected here (Palomar's con-ron binary was not tested).
+    Three negative controls were rejected (README, Negative controls).
+
+alignment:
+  statements:
+    - source: "Theorem 1.1: M(5, 7) = 18, for general merging networks (inputs in ℕ) through the reduction of Section 9"
+      lean: "LTP.KernelCerts.M_5_7"
+      module: "LTP.KernelCerts.M57"
+      status: proved
